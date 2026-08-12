@@ -1,0 +1,374 @@
+/* =============================================================
+   Portfolio · Glassmorphism + Neon Accents
+   ============================================================= */
+
+:root {
+  --neon-cyan:   #22d3ee;
+  --neon-violet: #a78bfa;
+  --neon-pink:   #f472b6;
+  --glass-bg:    rgba(15, 23, 42, 0.45);
+  --glass-bd:    rgba(148, 163, 184, 0.18);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #020617;
+  background-image:
+    radial-gradient(at 20% 10%, rgba(34,211,238,0.10), transparent 50%),
+    radial-gradient(at 80% 80%, rgba(167,139,250,0.10), transparent 50%);
+}
+
+/* Lienzo 3D: capa fija, no interfiere con scroll ni clics */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -20;
+  display: block;
+  pointer-events: none;   /* clave: los clics pasan al contenido */
+}
+
+/* ====== GLASS UTILITIES ====== */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--glass-bd);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.04) inset,
+    0 12px 40px rgba(0,0,0,0.4);
+}
+
+/* Fuente única de estilos glass: aplicar a .card y .skill-chip */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--glass-bd);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.04) inset,
+    0 12px 40px rgba(0,0,0,0.4);
+  transition:
+    border-color .3s ease,
+    box-shadow .3s ease,
+    background .3s ease;
+}
+.glass-panel:hover {
+  border-color: rgba(34, 211, 238, 0.4);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.06) inset,
+    0 16px 50px -10px rgba(34, 211, 238, 0.35);
+}
+
+/* ====== NAV LINKS ====== */
+.nav-link {
+  color: rgb(203, 213, 225);
+  position: relative;
+  transition: color .25s ease;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -6px;
+  width: 0; height: 1px;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet));
+  transition: width .3s ease;
+}
+.nav-link:hover { color: var(--neon-cyan); }
+.nav-link:hover::after { width: 100%; }
+
+/* ====== BUTTONS ====== */
+.btn-primary,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: transform .2s ease, box-shadow .25s ease, background .25s ease;
+  cursor: pointer;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet));
+  color: #0f172a;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.08) inset,
+    0 10px 30px -10px rgba(34,211,238,0.6);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.15) inset,
+    0 16px 40px -10px rgba(167,139,250,0.7);
+}
+.btn-ghost {
+  border: 1px solid rgba(148,163,184,0.3);
+  color: rgb(226, 232, 240);
+  background: rgba(255,255,255,0.02);
+}
+.btn-ghost:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(34,211,238,0.06);
+}
+
+/* ====== SECTION TITLES ====== */
+.section-title {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgb(241, 245, 249);
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* ====== PROJECT CARDS ====== */
+/* .card solo gestiona layout + transform. El glass vive en .glass-panel */
+.card {
+  position: relative;
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  transition: transform .35s cubic-bezier(.2,.7,.2,1);
+}
+.card:hover {
+  transform: translateY(-6px);
+}
+.card-glow {
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(135deg,
+    rgba(34,211,238,0.25),
+    rgba(167,139,250,0.25),
+    rgba(244,114,182,0.25));
+  filter: blur(20px);
+  opacity: 0;
+  transition: opacity .4s ease;
+  z-index: 0;
+}
+.card:hover .card-glow { opacity: 0.4; }
+
+.badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--neon-cyan);
+  letter-spacing: 0.15em;
+  margin-bottom: 0.75rem;
+}
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: rgb(241,245,249);
+  margin-bottom: 0.5rem;
+}
+.card-desc {
+  color: rgb(203,213,225);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin-bottom: 1rem;
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.card-tags li {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(148,163,184,0.1);
+  border: 1px solid rgba(148,163,184,0.18);
+  color: rgb(226,232,240);
+}
+.card-links {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.875rem;
+}
+.card-links a {
+  color: var(--neon-cyan);
+  transition: color .2s ease;
+}
+.card-links a:hover { color: var(--neon-violet); }
+
+/* ====== SKILLS ====== */
+/* .skill-chip solo gestiona layout, color y reveal. El glass vive en .glass-panel */
+.skill-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(226,232,240);
+  /* Estado inicial para reveal */
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity .55s ease,
+    transform .55s ease,
+    color .25s ease;
+}
+/* Selector con mayor specificity para que el hover gane al reveal */
+.skill-chip:hover,
+.skills-grid.is-revealed .skill-chip:hover {
+  transform: translateY(-3px);
+  color: var(--neon-violet);
+}
+.skill-icon { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+
+/* Staggered reveal */
+.skills-grid.is-revealed .skill-chip {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  .skill-chip,
+  .skills-grid.is-revealed .skill-chip {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ====== FORMS ====== */
+.form-input {
+  width: 100%;
+  background: rgba(2, 6, 23, 0.5);
+  border: 1px solid rgba(148,163,184,0.2);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: rgb(241,245,249);
+  font-size: 0.9rem;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.form-input::placeholder { color: rgb(100,116,139); }
+.form-input:focus {
+  outline: none;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(34,211,238,0.15);
+}
+
+/* ====== SOCIAL LINKS ====== */
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgb(203,213,225);
+  transition: color .2s ease, transform .2s ease;
+}
+.social-link:hover {
+  color: var(--neon-cyan);
+  transform: translateY(-2px);
+}
+
+/* ====== ACCESSIBILITY: reduce motion ====== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ====== RESPONSIVE TWEAKS ====== */
+@media (max-width: 640px) {
+  .glass { margin-left: 0.75rem; margin-right: 0.75rem; }
+}
+
+/* ====== HAMBURGUESA (3 líneas → X) ====== */
+.hamburger-line {
+  position: absolute;
+  left: 50%;
+  width: 1.25rem;
+  height: 2px;
+  background: rgb(226, 232, 240);
+  border-radius: 2px;
+  transform: translateX(-50%);
+  transition: transform .3s ease, opacity .2s ease, top .3s ease;
+}
+.hamburger-line-1 { top: 35%; }
+.hamburger-line-2 { top: 50%; }
+.hamburger-line-3 { top: 65%; }
+
+#nav-toggle[aria-expanded="true"] .hamburger-line-1 {
+  top: 50%;
+  transform: translateX(-50%) rotate(45deg);
+}
+#nav-toggle[aria-expanded="true"] .hamburger-line-2 {
+  opacity: 0;
+}
+#nav-toggle[aria-expanded="true"] .hamburger-line-3 {
+  top: 50%;
+  transform: translateX(-50%) rotate(-45deg);
+}
+
+/* ====== LINKS MÓVILES ====== */
+.mobile-nav-link {
+  display: block;
+  padding: 0.85rem 1.25rem;
+  color: rgb(226, 232, 240);
+  border-left: 2px solid transparent;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.mobile-nav-link:hover,
+.mobile-nav-link:focus-visible {
+  color: var(--neon-cyan);
+  border-left-color: var(--neon-cyan);
+  background: rgba(34, 211, 238, 0.05);
+  outline: none;
+}
+
+/* ====== CONTRASTE HERO sobre canvas 3D ====== */
+.hero-title-shadow {
+  text-shadow:
+    0 2px 24px rgba(2, 6, 23, 0.85),
+    0 0 40px rgba(2, 6, 23, 0.5);
+}
+.hero-lead-shadow {
+  text-shadow: 0 1px 10px rgba(2, 6, 23, 0.85);
+}
+
+/* ==========================================
+   ÚLTIMOS RETOQUES - DISEÑO GLOBAL
+   ========================================== */
+
+/* 1. Scrollbar personalizado acorde al tema Dark/Glass */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #09090b;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(6, 182, 212, 0.5); /* Acento cian */
+}
+
+/* 2. Selección de texto con acento de color */
+::selection {
+    background: rgba(6, 182, 212, 0.3);
+    color: #ffffff;
+}
+
+/* 4. Resplandor sutil para títulos principales */
+.global-glow-text {
+    text-shadow: 0 0 20px rgba(6, 182, 212, 0.2);
+}

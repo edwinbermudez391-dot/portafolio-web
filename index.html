@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portafolio profesional de desarrollo de software con experiencia inmersiva 3D." />
+  <title>Dev Portfolio · Ingeniería de Software</title>
+
+  <!-- Tailwind CSS (CDN estable, JIT) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            neon: {
+              cyan:   '#22d3ee',
+              violet: '#a78bfa',
+              pink:   '#f472b6'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Estilos custom (glass + neon) -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Three.js via importmap (estable, evita bundler) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-slate-950 text-slate-100 font-sans antialiased overflow-x-hidden">
+
+  <!-- Lienzo 3D fijo de fondo -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Capa gradiente sobre canvas para legibilidad -->
+  <div class="pointer-events-none fixed inset-0 bg-gradient-to-b from-slate-950/40 via-slate-950/20 to-slate-950/80 -z-10"></div>
+
+  <!-- ===== NAV ===== -->
+  <header class="fixed top-0 inset-x-0 z-40">
+    <nav class="glass mx-3 mt-3 px-5 py-3 flex items-center justify-between rounded-2xl md:mx-auto md:max-w-5xl">
+      <a href="#hero" class="font-mono text-sm tracking-widest text-neon-cyan hover:text-neon-violet transition">
+        &lt;dev /&gt;
+      </a>
+
+      <!-- Menú desktop -->
+      <ul class="hidden md:flex items-center gap-7 text-sm">
+        <li><a href="#about"    class="nav-link">Sobre mí</a></li>
+        <li><a href="#projects" class="nav-link">Proyectos</a></li>
+        <li><a href="#skills"   class="nav-link">Stack</a></li>
+        <li><a href="#contact"  class="nav-link">Contacto</a></li>
+      </ul>
+
+      <!-- Botón hamburguesa (solo móvil) -->
+      <button id="nav-toggle"
+              type="button"
+              aria-controls="nav-mobile"
+              aria-expanded="false"
+              aria-label="Abrir menú de navegación"
+              class="md:hidden relative w-10 h-10 flex items-center justify-center rounded-lg border border-white/10 hover:border-neon-cyan/50 hover:bg-neon-cyan/5 transition focus:outline-none focus:ring-2 focus:ring-neon-cyan/40">
+        <span class="hamburger-line hamburger-line-1"></span>
+        <span class="hamburger-line hamburger-line-2"></span>
+        <span class="hamburger-line hamburger-line-3"></span>
+      </button>
+    </nav>
+
+    <!-- Drawer móvil -->
+    <div id="nav-mobile"
+         class="md:hidden hidden mx-3 mt-2 glass rounded-2xl overflow-hidden"
+         role="menu">
+      <ul class="flex flex-col py-2 text-sm">
+        <li role="none"><a href="#about"    class="mobile-nav-link" role="menuitem">Sobre mí</a></li>
+        <li role="none"><a href="#projects" class="mobile-nav-link" role="menuitem">Proyectos</a></li>
+        <li role="none"><a href="#skills"   class="mobile-nav-link" role="menuitem">Stack</a></li>
+        <li role="none"><a href="#contact"  class="mobile-nav-link" role="menuitem">Contacto</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ===== HERO ===== -->
+    <section id="hero" class="relative min-h-screen flex items-center px-6">
+      <div class="max-w-5xl mx-auto w-full">
+        <p class="font-mono text-xs md:text-sm text-neon-cyan tracking-[0.3em] uppercase mb-4">
+          Ingeniero de Software · Full-Stack
+        </p>
+        <h1 class="hero-title-shadow text-4xl sm:text-6xl md:text-7xl font-extrabold leading-[1.05] tracking-tight">
+          Construyo experiencias
+          <span class="block bg-gradient-to-r from-neon-cyan via-neon-violet to-neon-pink bg-clip-text text-transparent">
+            web inmersivas.
+          </span>
+        </h1>
+        <p class="hero-lead-shadow mt-6 max-w-2xl text-slate-300 text-base md:text-lg leading-relaxed">
+          Interfaces de alto rendimiento, arquitectura limpia y un toque de magia visual.
+          Especializado en PHP/Laravel, JavaScript moderno y diseño UI/UX funcional.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-4">
+          <a href="#projects"
+             class="btn-primary group">
+            Ver proyectos
+            <span class="ml-1 transition group-hover:translate-x-1">→</span>
+          </a>
+          <a href="#contact"
+             class="btn-ghost">
+            Contactar
+          </a>
+        </div>
+
+        <!-- Indicador scroll -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-slate-400 text-xs font-mono animate-pulse">
+          <span class="block w-px h-10 bg-gradient-to-b from-neon-cyan to-transparent mx-auto"></span>
+          scroll
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SOBRE MÍ ===== -->
+    <section id="about" class="px-6 py-24 md:py-32">
+      <div class="max-w-5xl mx-auto grid md:grid-cols-5 gap-10 items-start">
+        <div class="md:col-span-2">
+          <h2 class="section-title">
+            <span class="text-neon-cyan font-mono text-sm">01.</span> Sobre mí
+          </h2>
+        </div>
+        <div class="md:col-span-3 space-y-5 text-slate-300 leading-relaxed">
+          <p>
+            Soy un desarrollador enfocado en crear productos digitales que combinan
+            <strong class="text-neon-cyan">rendimiento</strong>,
+            <strong class="text-neon-violet">accesibilidad</strong> y
+            <strong class="text-neon-pink">estética</strong>.
+          </p>
+          <p>
+            Trabajo principalmente con el ecosistema <em>PHP/Laravel</em> en el backend
+            y <em>JavaScript</em> moderno en el frontend. Me obsesiona la DX tanto como
+            la UX: código legible, modular y fácil de mantener.
+          </p>
+          <p>
+            Fuera del código, exploro shaders, visualización de datos y motion design.
+            Si tu proyecto necesita chispa técnica, hablamos.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROYECTOS ===== -->
+    <section id="projects" class="px-6 py-24 md:py-32">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="section-title mb-12">
+          <span class="text-neon-cyan font-mono text-sm">02.</span> Proyectos destacados
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-6">
+
+          <!-- 1 · Pedidos por QR -->
+          <article class="card glass-panel group">
+            <div class="card-glow"></div>
+            <div class="relative">
+              <span class="badge">2025 · Laravel 11 · Producción</span>
+              <h3 class="card-title">Sistema de Pedidos por QR para Restaurantes</h3>
+              <p class="card-desc">
+                Los clientes escanean un QR por mesa, ven el menú digital y envían
+                pedidos en tiempo real al KDS de cocina. Panel admin para gestionar
+                mesas, productos,stock y reportes de ventas.
+              </p>
+              <ul class="card-tags">
+                <li>Laravel 11</li><li>Livewire 3</li><li>MySQL</li><li>Pusher</li><li>Tailwind</li>
+              </ul>
+              <div class="card-links">
+                <a href="#" aria-label="Ver demo del sistema de pedidos por QR">Demo →</a>
+                <a href="#" aria-label="Ver caso de estudio del sistema QR">Caso →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2 · Catálogo con S3 -->
+          <article class="card glass-panel group">
+            <div class="card-glow"></div>
+            <div class="relative">
+              <span class="badge">2025 · Laravel · AWS S3</span>
+              <h3 class="card-title">Catálogo E-commerce con Imágenes en S3</h3>
+              <p class="card-desc">
+                Catálogo público multi-categoría con subida optimizada a S3 (presigned
+                URLs), variantes de producto, búsqueda facetada y CDN con CloudFront.
+              </p>
+              <ul class="card-tags">
+                <li>Laravel</li><li>AWS S3</li><li>CloudFront</li><li>Redis</li><li>Alpine.js</li>
+              </ul>
+              <div class="card-links">
+                <a href="#" aria-label="Ver demo del catálogo e-commerce">Demo →</a>
+                <a href="#" aria-label="Ver repositorio del catálogo e-commerce">Código →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3 · Inventario multi-sucursal -->
+          <article class="card glass-panel group">
+            <div class="card-glow"></div>
+            <div class="relative">
+              <span class="badge">2024 · Laravel · Producción</span>
+              <h3 class="card-title">Gestor de Inventario Multi-sucursal</h3>
+              <p class="card-desc">
+                Control de stock entre almacenes con transferencias, kardex,
+                alertas de reabastecimiento y roles por sucursal. Exporta reportes
+                a Excel/PDF con queues en segundo plano.
+              </p>
+              <ul class="card-tags">
+                <li>Laravel 10</li><li>MySQL</li><li>Redis</li><li>Horizon</li><li>DomPDF</li>
+              </ul>
+              <div class="card-links">
+                <a href="#" aria-label="Ver demo del gestor de inventario">Demo →</a>
+                <a href="#" aria-label="Ver repositorio del gestor de inventario">Código →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4 · Facturación electrónica -->
+          <article class="card glass-panel group">
+            <div class="card-glow"></div>
+            <div class="relative">
+              <span class="badge">2024 · Laravel · API SAT</span>
+              <h3 class="card-title">API de Facturación Electrónica (CFDI)</h3>
+              <p class="card-desc">
+                Generación y timbrado de CFDI 4.0 con PAC, manejo de cancelaciones,
+                complementos de pago y un portal cliente para descargar XML/PDF.
+              </p>
+              <ul class="card-tags">
+                <li>Laravel</li><li>XML/SAT</li><li>Sanctum</li><li>MySQL</li>
+              </ul>
+              <div class="card-links">
+                <a href="#" aria-label="Ver demo de la API de facturación">Demo →</a>
+                <a href="#" aria-label="Ver documentación de la API de facturación">Docs →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5 · Reservas online -->
+          <article class="card glass-panel group">
+            <div class="card-glow"></div>
+            <div class="relative">
+              <span class="badge">2024 · Laravel · Vue 3</span>
+              <h3 class="card-title">Plataforma de Reservas Online</h3>
+              <p class="card-desc">
+                Sistema de citas con calendario por profesional, slots dinámicos,
+                notificaciones email/WhatsApp y panel de métricas para el negocio.
+              </p>
+              <ul class="card-tags">
+                <li>Laravel</li><li>Vue 3</li><li>FullCalendar</li><li>Twilio</li>
+              </ul>
+              <div class="card-links">
+                <a href="#" aria-label="Ver demo de la plataforma de reservas">Demo →</a>
+                <a href="#" aria-label="Ver repositorio de la plataforma de reservas">Código →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6 · Bot WhatsApp -->
+          <article class="card glass-panel group">
+            <div class="card-glow"></div>
+            <div class="relative">
+              <span class="badge">2023 · Laravel · Node</span>
+              <h3 class="card-title">Bot de Pedidos vía WhatsApp Business API</h3>
+              <p class="card-desc">
+                Bot conversacional que toma pedidos, valida stock en tiempo real
+                y los inyecta al mismo ERP del sistema QR. Webhook con verificación
+                de firma y cola de reintentos.
+              </p>
+              <ul class="card-tags">
+                <li>Node.js</li><li>WhatsApp Cloud API</li><li>Laravel API</li><li>Redis</li>
+              </ul>
+              <div class="card-links">
+                <a href="#" aria-label="Ver demo del bot de WhatsApp">Demo →</a>
+                <a href="#" aria-label="Ver caso del bot de WhatsApp">Caso →</a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SKILLS ===== -->
+    <section id="skills" class="px-6 py-24 md:py-32">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="section-title mb-12">
+          <span class="text-neon-cyan font-mono text-sm">03.</span> Stack &amp; habilidades
+        </h2>
+
+        <div class="skills-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <!-- Cada chip: icono SVG inline + label -->
+          <div class="skill-chip glass-panel" style="--i: 0">
+            <svg viewBox="0 0 24 24" class="skill-icon" fill="currentColor" aria-hidden="true">
+              <path d="M12 2 2 7l10 5 10-5-10-5Zm0 7L2 14l10 5 10-5L12 9Zm-10 9 10 5 10-5"/>
+            </svg>
+            <span>PHP</span>
+          </div>
+
+          <div class="skill-chip glass-panel" style="--i: 1">
+            <svg viewBox="0 0 24 24" class="skill-icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 7l9-4 9 4-9 4-9-4Z"/>
+              <path d="M3 12l9 4 9-4"/>
+              <path d="M3 17l9 4 9-4"/>
+            </svg>
+            <span>Laravel</span>
+          </div>
+
+          <div class="skill-chip glass-panel" style="--i: 2">
+            <svg viewBox="0 0 24 24" class="skill-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19 12 4l8 15H4Z"/>
+              <path d="m9.5 14 5-7" />
+              <circle cx="12.5" cy="16.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>Astro</span>
+          </div>
+
+          <div class="skill-chip glass-panel" style="--i: 3">
+            <svg viewBox="0 0 24 24" class="skill-icon" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" opacity=".25"/>
+              <path d="M11 6h2v12h-2zM6 11h12v2H6z"/>
+            </svg>
+            <span>JavaScript</span>
+          </div>
+
+          <div class="skill-chip glass-panel" style="--i: 4">
+            <svg viewBox="0 0 24 24" class="skill-icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M3 5v6c0 1.7 4 3 9 3s9-1.3 9-3V5"/>
+              <path d="M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/>
+            </svg>
+            <span>MySQL</span>
+          </div>
+
+          <div class="skill-chip glass-panel" style="--i: 5">
+            <svg viewBox="0 0 24 24" class="skill-icon" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.7.5.5 5.7.5 12c0 5 3.3 9.4 8 11 .6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2.9-.3 1.9-.4 2.9-.4s2 .1 2.9.4c2.2-1.5 3.2-1.2 3.2-1.2.6 1.7.2 2.9.1 3.2.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.7-1.6 8-6 8-11C23.5 5.7 18.3.5 12 .5Z"/>
+            </svg>
+            <span>Git</span>
+          </div>
+
+          <div class="skill-chip glass-panel" style="--i: 6">
+            <svg viewBox="0 0 24 24" class="skill-icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <path d="M7 8h10M7 12h10M7 16h6"/>
+            </svg>
+            <span>Tailwind</span>
+          </div>
+
+          <div class="skill-chip glass-panel" style="--i: 7">
+            <svg viewBox="0 0 24 24" class="skill-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4Z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>REST API</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACTO ===== -->
+    <section id="contact" class="px-6 py-24 md:py-32">
+      <div class="max-w-3xl mx-auto text-center">
+        <h2 class="section-title justify-center">
+          <span class="text-neon-cyan font-mono text-sm block mb-2">04.</span>
+          ¿Construimos algo juntos?
+        </h2>
+        <p class="text-slate-300 max-w-xl mx-auto mb-10">
+          Disponible para proyectos freelance, colaboraciones o roles full-time.
+          Cuéntame tu idea.
+        </p>
+
+        <form class="glass p-6 md:p-8 grid gap-4 text-left" novalidate>
+          <label class="sr-only" for="name">Nombre</label>
+          <input id="name" type="text" placeholder="Tu nombre"
+                 class="form-input" autocomplete="name" />
+
+          <label class="sr-only" for="email">Email</label>
+          <input id="email" type="email" placeholder="tu@email.com"
+                 class="form-input" autocomplete="email" />
+
+          <label class="sr-only" for="msg">Mensaje</label>
+          <textarea id="msg" rows="4" placeholder="Cuéntame sobre tu proyecto…"
+                    class="form-input resize-none"></textarea>
+
+          <button type="submit" class="btn-primary justify-self-start">
+            Enviar mensaje →
+          </button>
+        </form>
+
+        <div class="flex justify-center gap-5 mt-10 text-sm">
+          <a href="https://github.com/" target="_blank" rel="noopener"
+             class="social-link" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5 3.3 9.4 8 11 .6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2.9-.3 1.9-.4 2.9-.4s2 .1 2.9.4c2.2-1.5 3.2-1.2 3.2-1.2.6 1.7.2 2.9.1 3.2.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.7-1.6 8-6 8-11C23.5 5.7 18.3.5 12 .5Z"/></svg>
+            GitHub
+          </a>
+          <a href="https://linkedin.com/" target="_blank" rel="noopener"
+             class="social-link" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5ZM.4 8h4.2v14H.4V8Zm7.6 0h4v2h.1c.6-1 2-2.1 4.1-2.1 4.4 0 5.2 2.9 5.2 6.7V22h-4.2v-6.2c0-1.5 0-3.4-2.1-3.4s-2.4 1.6-2.4 3.3V22H8V8Z"/></svg>
+            LinkedIn
+          </a>
+          <a href="mailto:hola@dev.com" class="social-link" aria-label="Email">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            Email
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-white/5 py-8 text-center text-xs text-slate-500 font-mono">
+      © <span id="year"></span> · Hecho con Three.js + Tailwind
+    </footer>
+
+  </main>
+
+  <script src="nav.js" defer></script>
+  <script src="skills.js" defer></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
